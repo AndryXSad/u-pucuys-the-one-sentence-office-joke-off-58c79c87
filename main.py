@@ -23,7 +23,19 @@ JOKE = (
 )
 
 
+def _validate(joke: str) -> None:
+    """Guard the entry before writing: one sentence, 1-199 chars, no
+    control characters other than the sentence-final full stop."""
+    if not 1 <= len(joke) <= 199:
+        raise ValueError(f"joke must be 1-199 chars, got {len(joke)}")
+    if any(ord(ch) < 0x20 or ord(ch) == 0x7F for ch in joke):
+        raise ValueError("joke must not contain control characters")
+    if joke.count(".") != 1 or not joke.endswith("."):
+        raise ValueError("joke must be exactly one sentence ending in '.'")
+
+
 def main() -> None:
+    _validate(JOKE)
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "entry.txt")
